@@ -4,3 +4,8 @@ __pycache__/
 *.db
 .env
 .session
+troubleshoot/
+*.egg-info/
+.pytest_cache/
+htmlcov/
+.coverage

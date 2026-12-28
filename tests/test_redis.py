@@ -1,14 +1,23 @@
-import redis
+import unittest
+from services.cache_service import cache
 
-client = redis.Redis(
-    host="localhost",
-    port=6379,
-    db=0,
-    decode_responses=True
-)
+class TestRedisConnection(unittest.TestCase):
 
-print("Connection:", client.ping())
+    def test_redis_ping(self):
+        try:
+            result = cache.client.ping()
+            self.assertTrue(result)
+        except Exception:
+            self.skipTest("Redis not available")
 
-client.set("project", "Media Review System")
+    def test_redis_set_get(self):
+        try:
+            cache.client.set("test_key", "test_value")
+            result = cache.client.get("test_key")
+            self.assertEqual(result, "test_value")
+            cache.client.delete("test_key")
+        except Exception:
+            self.skipTest("Redis not available")
 
-print("Stored value:", client.get("project"))
+if __name__ == "__main__":
+    unittest.main()

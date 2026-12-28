@@ -1,23 +1,33 @@
 import unittest
-from services.cache_service import cache
+import redis
 
-class TestRedisConnection(unittest.TestCase):
 
-    def test_redis_ping(self):
-        try:
-            result = cache.client.ping()
-            self.assertTrue(result)
-        except Exception:
-            self.skipTest("Redis not available")
+class TestRedis(unittest.TestCase):
 
-    def test_redis_set_get(self):
-        try:
-            cache.client.set("test_key", "test_value")
-            result = cache.client.get("test_key")
-            self.assertEqual(result, "test_value")
-            cache.client.delete("test_key")
-        except Exception:
-            self.skipTest("Redis not available")
+    def setUp(self):
+        self.client = redis.Redis(
+            host="localhost",
+            port=6379,
+            db=0,
+            decode_responses=True
+        )
+
+    def test_redis_connection(self):
+        self.assertTrue(self.client.ping())
+
+    def test_set_and_get(self):
+        self.client.set("test_key", "Hello Redis")
+        self.assertEqual(
+            self.client.get("test_key"),
+            "Hello Redis"
+        )
+        self.client.delete("test_key")
+
+    def test_delete(self):
+        self.client.set("delete_key", "temporary")
+        self.client.delete("delete_key")
+        self.assertIsNone(self.client.get("delete_key"))
+
 
 if __name__ == "__main__":
     unittest.main()

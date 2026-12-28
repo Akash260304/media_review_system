@@ -14,9 +14,11 @@ notification_service = NotificationService()
 review_subject.attach(NotificationObserver(notification_service))
 
 def submit_review(user_id, media_id, rating, comment):
-    if not isinstance(rating, (int, float)) or not 1 <= rating <= 5:
+    if isinstance(rating, bool) or not isinstance(rating, int):
+        raise ValueError("Rating must be an integer")
+
+    if not 1 <= rating <= 5:
         raise ValueError("Rating must be between 1 and 5")
-    rating = int(rating)
     if not comment.strip():
         raise ValueError("Review comment cannot be empty")
 
@@ -31,7 +33,14 @@ def submit_review(user_id, media_id, rating, comment):
 
             cache.delete(f"reviews:{media_id}")
             cache.delete(f"average_rating:{media_id}")
-            review_subject.notify(media_id, user_id, rating)
+            try:
+                review_subject.notify(media_id, user_id, rating)
+
+            except Exception as error:
+                logger.exception(
+                    "Review was saved, but notification failed: %s",
+                    error
+                )
             return True
 
         except sqlite3.OperationalError as error:

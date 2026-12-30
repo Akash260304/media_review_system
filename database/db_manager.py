@@ -10,7 +10,7 @@ def get_db_path():
     return Path(
         os.environ.get(
             "MEDIA_DB_PATH",
-            Path(__file__).resolve().parent.parent / "media_reviews.db"
+            Path(__file__).resolve().parent.parent / "database" / "media_reviews.db"
         )
     )
 
